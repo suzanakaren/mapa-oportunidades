@@ -1,0 +1,11 @@
+dbt-core
+dbt-duckdb
+duckdb
+pyarrow
+pandas
+requests
+plotly
+streamlit
+jupyter
+ipykernel
+python-dotenv

@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: >
+      Cópia fiel do cadastro de CNPJ (Receita Federal), carregada sem transformação.
+      Todas as colunas são texto; a conversão de tipos acontece no staging.
+      Colunas de dados pessoais foram excluídas na carga (LGPD).
+    tables:
+      - name: estabelecimentos
+        description: Um registro por estabelecimento (matriz ou filial).
+      - name: empresas
+        description: Um registro por empresa (CNPJ básico), com porte e natureza jurídica.
+      - name: cnaes
+        description: Tabela de domínio de atividades econômicas (CNAE).
+      - name: municipios
+        description: Tabela de domínio de municípios (código da Receita, não o do IBGE).

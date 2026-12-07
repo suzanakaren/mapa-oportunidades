@@ -1,0 +1,12 @@
+# Rode o dbt de dentro da pasta dbt/ com:  dbt <comando> --profiles-dir .
+mapa_oportunidades:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_PATH', '../data/warehouse.duckdb') }}"
+      threads: 4
+      settings:
+        memory_limit: 8GB
+        preserve_insertion_order: false
+        temp_directory: ../data/tmp
