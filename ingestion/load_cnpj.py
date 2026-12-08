@@ -5,9 +5,12 @@ Só entram metadados de auditoria (_fonte, _competencia, _carregado_em).
 A única exclusão são colunas de dados pessoais (ver config.EXCLUIR_*), por LGPD.
 
 Uso (a partir da raiz do projeto):
-    python -m ingestion.load_cnpj --amostra 50000     # teste rápido (dezenas de segundos)
-    python -m ingestion.load_cnpj                     # carga completa
-    python -m ingestion.load_cnpj --sem-empresas      # só estabelecimentos e dimensões
+    python -m ingestion.load_cnpj --amostra 50000                 # teste rápido
+    python -m ingestion.load_cnpj                                 # carga completa (tudo)
+    python -m ingestion.load_cnpj --apenas municipios cnaes       # só as tabelas pequenas
+    python -m ingestion.load_cnpj --apenas estabelecimentos       # só a tabela grande
+    python -m ingestion.load_cnpj --apenas empresas               # só empresas
+Rodar tabela por tabela evita refazer horas de download se uma delas falhar.
 """
 import argparse
 import time
@@ -53,26 +56,38 @@ def carregar(con, tabela, base, competencia, excluir=None, amostra=None):
     return n
 
 
+TABELAS = ["municipios", "cnaes", "estabelecimentos", "empresas"]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--amostra", type=int, help="carrega só N linhas por tabela (teste)")
+    ap.add_argument("--apenas", nargs="+", choices=TABELAS, help="carrega só estas tabelas")
     ap.add_argument("--sem-empresas", action="store_true", help="pula raw.empresas")
     args = ap.parse_args()
 
+    alvo = set(args.apenas) if args.apenas else set(TABELAS)
+    if args.sem_empresas:
+        alvo.discard("empresas")
+
     con = conectar()
-    carregar(con, "municipios", cfg.HF_BASE_DIM, cfg.COMPETENCIA_DIMENSOES, amostra=args.amostra)
-    carregar(con, "cnaes", cfg.HF_BASE_DIM, cfg.COMPETENCIA_DIMENSOES, amostra=args.amostra)
-    n_est = carregar(con, "estabelecimentos", cfg.HF_BASE_CNPJ, cfg.COMPETENCIA,
-                     excluir=cfg.EXCLUIR_ESTABELECIMENTOS, amostra=args.amostra)
-    if not args.sem_empresas:
+    n_est = None
+    if "municipios" in alvo:
+        carregar(con, "municipios", cfg.HF_BASE_DIM, cfg.COMPETENCIA_DIMENSOES, amostra=args.amostra)
+    if "cnaes" in alvo:
+        carregar(con, "cnaes", cfg.HF_BASE_DIM, cfg.COMPETENCIA_DIMENSOES, amostra=args.amostra)
+    if "estabelecimentos" in alvo:
+        n_est = carregar(con, "estabelecimentos", cfg.HF_BASE_CNPJ, cfg.COMPETENCIA,
+                         excluir=cfg.EXCLUIR_ESTABELECIMENTOS, amostra=args.amostra)
+    if "empresas" in alvo:
         carregar(con, "empresas", cfg.HF_BASE_CNPJ, cfg.COMPETENCIA,
                  excluir=cfg.EXCLUIR_EMPRESAS, amostra=args.amostra)
 
-    if not args.amostra and n_est < cfg.MIN_ESTABELECIMENTOS:
+    if n_est is not None and not args.amostra and n_est < cfg.MIN_ESTABELECIMENTOS:
         print(f"\nATENÇÃO: só {n_est:,} estabelecimentos; o esperado é ~73 milhões. "
               "Confira a fonte antes de seguir.".replace(",", "."))
     con.close()
-    print("\nCarga crua concluída. Próximo passo: dbt (camada staging).")
+    print("\nCarga concluída. Confira com: python -m ingestion.resumo")
 
 
 if __name__ == "__main__":
