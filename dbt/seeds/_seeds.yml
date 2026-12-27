@@ -1,0 +1,12 @@
+version: 2
+
+seeds:
+  - name: cnae_secoes
+    description: >
+      Correspondência entre divisões do CNAE 2.0 (2 primeiros dígitos) e as seções A a U.
+      Usada para agrupar atividades em setores.
+    columns:
+      - name: secao
+        data_tests:
+          - unique
+          - not_null

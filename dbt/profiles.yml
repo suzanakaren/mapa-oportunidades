@@ -9,4 +9,3 @@ mapa_oportunidades:
       settings:
         memory_limit: 8GB
         preserve_insertion_order: false
-        temp_directory: ../data/tmp

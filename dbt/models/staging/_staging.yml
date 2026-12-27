@@ -1,0 +1,94 @@
+version: 2
+
+models:
+  - name: stg_estabelecimentos
+    description: >
+      Estabelecimentos do cadastro de CNPJ com tipos corretos e rótulos legíveis (um registro por CNPJ de 14 dígitos).
+      Situação cadastral e demais campos de status refletem o mês de publicação, não o histórico.
+      Colunas de dados pessoais não existem na camada raw (minimização LGPD).
+    columns:
+      - name: cnpj
+        description: CNPJ completo (básico + ordem + dígito verificador).
+        data_tests:
+          - not_null
+          - unique
+      - name: cnpj_basico
+        data_tests:
+          - not_null
+      - name: tipo_estabelecimento
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['MATRIZ', 'FILIAL']
+      - name: situacao_cadastral
+        description: ATIVA, BAIXADA, INAPTA, SUSPENSA ou NULA.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['NULA', 'ATIVA', 'SUSPENSA', 'INAPTA', 'BAIXADA']
+      - name: data_inicio_atividade
+        description: Data de abertura do estabelecimento.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: cnae_principal
+        description: CNAE fiscal principal (7 dígitos).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_cnaes')
+                field: cnae_codigo
+              config:
+                severity: warn
+      - name: municipio_codigo_rfb
+        description: Código de município da Receita (não é o código do IBGE).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_municipios_rfb')
+                field: municipio_codigo_rfb
+              config:
+                severity: warn
+
+  - name: stg_empresas
+    description: Empresas (CNPJ básico) com porte, natureza jurídica e capital social tipado.
+    columns:
+      - name: cnpj_basico
+        data_tests:
+          - not_null
+          # Tolerância documentada: a fonte traz 1 CNPJ básico duplicado em ~71 milhões (ver README).
+          # Avisa a partir de 1 registro e só bloqueia o pipeline se passar de 100.
+          - unique:
+              config:
+                warn_if: ">0"
+                error_if: ">100"
+      - name: porte
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['MICRO EMPRESA', 'EMPRESA DE PEQUENO PORTE', 'DEMAIS', 'NAO INFORMADO']
+
+  - name: stg_cnaes
+    description: Domínio de atividades econômicas (CNAE 2.0) com divisão, grupo, classe e seção (A a U).
+    columns:
+      - name: cnae_codigo
+        data_tests:
+          - not_null
+          - unique
+      - name: cnae_secao
+        description: Seção A a U, derivada da divisão pelo seed cnae_secoes.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: stg_municipios_rfb
+    description: Domínio de municípios no código da Receita.
+    columns:
+      - name: municipio_codigo_rfb
+        data_tests:
+          - not_null
+          - unique

@@ -9,3 +9,13 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
+
+models:
+  mapa_oportunidades:
+    staging:
+      +materialized: view   # só renomeia/tipa: barato de recalcular, sem duplicar 74 milhões de linhas
+      +schema: staging
+
+seeds:
+  mapa_oportunidades:
+    +schema: reference
