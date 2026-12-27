@@ -10,11 +10,21 @@ macro-paths: ["macros"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
+# Recorte da análise. Para outro estado: dbt build --profiles-dir . --vars '{ufs: [CE, PE]}'
+vars:
+  ufs: ['CE']
+
 models:
   mapa_oportunidades:
     staging:
       +materialized: view   # só renomeia/tipa: barato de recalcular, sem duplicar 74 milhões de linhas
       +schema: staging
+    intermediate:
+      +materialized: table  # o filtro lê 74 milhões de linhas: calcula uma vez e reaproveita
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
 
 seeds:
   mapa_oportunidades:

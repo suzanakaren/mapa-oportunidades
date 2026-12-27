@@ -92,3 +92,27 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: stg_ibge_populacao
+    description: População estimada por município, no ano mais recente publicado pelo IBGE.
+    columns:
+      - name: municipio_codigo_ibge
+        data_tests:
+          - not_null
+          - unique
+      - name: populacao
+        data_tests:
+          - not_null
+
+  - name: stg_ibge_renda
+    description: Renda média mensal domiciliar por pessoa, por município (Censo 2022).
+    columns:
+      - name: municipio_codigo_ibge
+        data_tests:
+          - not_null
+          - unique
+      - name: renda_per_capita
+        data_tests:
+          - not_null:
+              config:
+                severity: warn

@@ -10,3 +10,37 @@ seeds:
         data_tests:
           - unique
           - not_null
+
+  - name: municipios_rfb_ibge
+    description: >
+      De-para entre o código de município da Receita Federal (4 dígitos, igual ao SIAFI) e o do IBGE (7 dígitos).
+      Fonte: github.com/kelvins/municipios-brasileiros (licença MIT).
+    config:
+      column_types:
+        municipio_codigo_rfb: varchar
+        municipio_codigo_ibge: varchar
+    columns:
+      - name: municipio_codigo_rfb
+        data_tests:
+          - unique
+          - not_null
+      - name: municipio_codigo_ibge
+        data_tests:
+          - unique
+          - not_null
+
+  - name: setores
+    description: >
+      Atividades (CNAE) que formam cada setor analisado. Para estudar outro setor, basta incluir linhas aqui.
+    config:
+      column_types:
+        cnae_codigo: varchar
+    columns:
+      - name: cnae_codigo
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cnaes')
+                field: cnae_codigo

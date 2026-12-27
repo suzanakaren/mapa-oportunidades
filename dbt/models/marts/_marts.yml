@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: mart_oportunidade_municipio
+    description: >
+      Concorrência e poder de compra por município e setor. Contém apenas agregados, nenhum CNPJ.
+    columns:
+      - name: municipio_codigo_ibge
+        data_tests:
+          - not_null
+      - name: habitantes_por_loja
+        description: População dividida pelas lojas ativas. Nulo quando não há loja.
+      - name: renda_mensal_por_loja
+        description: >
+          População x renda per capita, dividida pelas lojas. Serve para COMPARAR municípios; não é
+          estimativa de faturamento. População e renda são de anos diferentes.
+      - name: classificacao
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['OPORTUNIDADE', 'DISPUTADO', 'POUCA LOJA E RENDA BAIXA', 'SATURADO', 'SEM LOJA CADASTRADA', 'SEM DADO DE RENDA']
+      - name: classificacao_firme
+        description: Verdadeiro quando os dois indicadores estão a pelo menos 5% da mediana do estado.
+        data_tests:
+          - not_null

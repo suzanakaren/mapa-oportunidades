@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_municipios
+    description: Municípios do recorte com os códigos da Receita e do IBGE, população e renda.
+    columns:
+      - name: municipio_codigo_ibge
+        data_tests:
+          - not_null
+          - unique
+      - name: populacao
+        description: População estimada pelo IBGE.
+        data_tests:
+          - not_null
+      - name: renda_per_capita
+        description: Renda média mensal domiciliar por pessoa, em reais de 2022.
+
+  - name: int_lojas_ativas
+    description: Estabelecimentos ativos dos setores definidos no seed setores.
+    columns:
+      - name: cnpj
+        data_tests:
+          - not_null
+          - unique
+      - name: municipio_codigo_rfb
+        description: Toda loja precisa cair em um município conhecido; se falhar, falta código no de-para.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_municipios')
+                field: municipio_codigo_rfb

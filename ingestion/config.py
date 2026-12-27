@@ -26,3 +26,14 @@ EXCLUIR_EMPRESAS = ["razao_social"]
 
 # Sanidade: o cadastro tem cerca de 73 milhões de estabelecimentos.
 MIN_ESTABELECIMENTOS = 60_000_000
+
+# IBGE (API SIDRA). Carrega todos os municípios do Brasil; o recorte por estado é feito no dbt.
+SIDRA_BASE = os.getenv("SIDRA_BASE", "https://apisidra.ibge.gov.br/values")
+SIDRA_TABELAS = {
+    # Tabela 6579, variável 9324: população residente estimada (ano mais recente publicado).
+    "ibge_populacao": "/t/6579/n6/all/v/9324/p/last%201",
+    # Tabela 10295, variável 13431: rendimento médio mensal domiciliar per capita (Censo 2022).
+    # Os códigos finais pedem o total de sexo, cor ou raça e idade.
+    "ibge_renda": "/t/10295/n6/all/v/13431/p/2022/c2/6794/c86/95251/c58/95253",
+}
+MIN_MUNICIPIOS_IBGE = 5_500               # o Brasil tem cerca de 5.570 municípios

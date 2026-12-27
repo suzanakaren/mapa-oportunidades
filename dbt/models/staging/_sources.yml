@@ -16,3 +16,7 @@ sources:
         description: Tabela de domínio de atividades econômicas (CNAE).
       - name: municipios
         description: Tabela de domínio de municípios (código da Receita, não o do IBGE).
+      - name: ibge_populacao
+        description: População residente estimada por município (IBGE, SIDRA 6579).
+      - name: ibge_renda
+        description: Rendimento médio mensal domiciliar per capita por município (IBGE, Censo 2022, SIDRA 10295).
