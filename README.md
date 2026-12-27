@@ -4,10 +4,12 @@ Pipeline **ELT** sobre o cadastro de CNPJ da Receita Federal (≈73 milhões de 
 dados de população e renda do IBGE, para responder: **em quais municípios um setor tem demanda alta e pouca
 concorrência, e onde o mercado está saturado ou perdendo empresas?**
 
-> Status: primeira versão pronta, da carga à tabela final, para **supermercados e mercearias no Ceará**, com 48 testes automáticos
-> ([resultados da camada staging](qualidade_dados.md)). Dashboard em Power BI em desenvolvimento.
+> Status: primeira versão pronta, da carga ao dashboard em Power BI, para **supermercados e mercearias no Ceará**,
+> com 48 testes automáticos ([resultados da camada staging](qualidade_dados.md)).
 
 ## Primeiros resultados: supermercados e mercearias no Ceará
+
+![Dashboard em Power BI: 31.091 lojas em 184 municípios, dispersão de renda por habitantes por loja e as 10 oportunidades com mais renda por loja](powerbi/dashboard.png)
 
 Base: 31.091 lojas ativas nos 184 municípios (CNPJ de nov/2026), população estimada de 2026 e renda do Censo 2022.
 No município mediano há **273 habitantes por loja** e renda de **R$ 719 por pessoa**.
