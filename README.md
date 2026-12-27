@@ -4,7 +4,7 @@ Pipeline **ELT** sobre o cadastro de CNPJ da Receita Federal (≈73 milhões de 
 dados de população e renda do IBGE, para responder: **em quais municípios um setor tem demanda alta e pouca
 concorrência, e onde o mercado está saturado ou perdendo empresas?**
 
-> Status: em construção. Camada raw (carga) pronta; staging, marts e dashboards em desenvolvimento.
+> Status: em construção. Camadas raw (74,4 milhões de estabelecimentos) e staging prontas, com [21 testes de qualidade documentados](qualidade_dados.md); marts e dashboards em desenvolvimento.
 
 ## Arquitetura (ELT)
 
